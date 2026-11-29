@@ -10,17 +10,18 @@
   <header>
     <nav><a href="./">Missatge del mes</a><a href="configuracio.html" class="actiu">Configuració</a><a href="copia.html">Còpia de seguretat</a></nav>
     <h1>⚙️ Configuració</h1>
+    <div id="pestanyes" class="pestanyes"></div>
     <div id="benvinguda" class="avis" hidden>
       <strong>Benvingut!</strong> És el primer cop que obres l'aplicació en aquest PC.
       Omple les dades de sota, o bé <label class="enllac-fitxer">importa una còpia de seguretat<input type="file" id="importar" accept=".json,application/json" hidden></label> d'un altre PC.
     </div>
   </header>
 
-  <main>
+  <main style="flex-direction:column">
     <form id="form" class="formulari" autocomplete="off">
       <div class="targeta">
-        <h2>El pis i el contracte</h2>
-        <label class="camp"><span>Nom del pis</span><input type="text" name="nomPis" placeholder="pis del carrer Major"><small>Només es mostra al títol de la pàgina.</small></label>
+        <h2 id="titol-pis">El pis i el contracte</h2>
+        <label class="camp"><span>Nom del pis</span><input type="text" name="nomPis" placeholder="pis del carrer Major" required><small>Per triar-lo al selector de pisos.</small></label>
         <label class="camp"><span>Carpeta de factures refacturables</span><input type="text" name="carpetaFactures" data-ruta="carpeta" placeholder="C:\Users\...\Factures refacturables"><small class="estat-ruta"></small></label>
         <label class="camp"><span>Fitxer del contracte (PDF)</span><input type="text" name="rutaContracte" data-ruta="fitxer" placeholder="C:\Users\...\Contracte.pdf"><small class="estat-ruta"></small></label>
         <p class="petit">Consell: a l'Explorador de Windows, clic dret a la carpeta o al fitxer › <em>Copia com a camí</em>, i enganxa-ho aquí (les cometes es treuen soles).</p>
@@ -40,7 +41,6 @@
       <div class="targeta">
         <h2>WhatsApp</h2>
         <label class="camp"><span>Nom del xat on s'envia el missatge</span><input type="text" name="xatWhatsApp"><small>Tal com surt a WhatsApp (pot ser un grup o un contacte). Si el deixes buit, s'envia al telèfon del primer inquilí.</small></label>
-        <label class="camp"><span>Ruta del navegador (opcional)</span><input type="text" name="navegador" placeholder="Es detecta sol (Chrome o Edge)"></label>
       </div>
 
       <div class="targeta">
@@ -61,11 +61,20 @@
       </div>
 
       <div class="botons">
-        <button type="submit">Desa la configuració</button>
+        <button type="submit">Desa aquest pis</button>
+        <button type="button" id="esborrar" class="secundari perill">Esborra aquest pis</button>
         <span id="resultat"></span>
       </div>
-      <p class="petit">Les dades es guarden en aquest PC, a <code id="carpeta-dades"></code>. No formen part del codi ni es pugen a GitHub.</p>
     </form>
+
+    <div class="formulari" style="margin-top:20px">
+      <div class="targeta">
+        <h2>General (tots els pisos)</h2>
+        <label class="camp"><span>Ruta del navegador (opcional)</span><input type="text" id="navegador" placeholder="Es detecta sol (Chrome o Edge)"><small>Només cal si no es troba Chrome ni Edge.</small></label>
+        <div class="botons"><button type="button" id="desar-navegador" class="secundari">Desa</button><span id="resultat-nav"></span></div>
+      </div>
+      <p class="petit">Les dades es guarden en aquest PC, a <code id="carpeta-dades"></code>. No formen part del codi ni es pugen a GitHub.</p>
+    </div>
   </main>
   <script src="comu.js"></script>
   <script src="configuracio.js"></script>

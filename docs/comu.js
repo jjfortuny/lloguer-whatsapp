@@ -35,8 +35,9 @@ function llegirFitxerJSON(fitxer) {
 async function restaurarCopia(fitxer) {
   const copia = await llegirFitxerJSON(fitxer);
   const n = (copia.facturades || []).length;
+  const pisos = copia.config && Array.isArray(copia.config.pisos) ? copia.config.pisos.length : 1;
   const data = copia.data ? new Date(copia.data).toLocaleString('ca-ES') : 'data desconeguda';
-  if (!confirm(`Vols restaurar la còpia del ${data}?\n\nInclou la configuració i ${n} factures ja facturades. Substituirà les dades actuals d'aquest PC (abans se'n desa una còpia).`)) return false;
+  if (!confirm(`Vols restaurar la còpia del ${data}?\n\nInclou ${pisos} pis${pisos > 1 ? 'os' : ''} i ${n} factures ja facturades. Substituirà les dades actuals d'aquest PC (abans se'n desa una còpia).`)) return false;
   await api('/api/copia', copia);
   return true;
 }
@@ -71,4 +72,20 @@ function mostrarSenseServidor() {
   const main = document.querySelector('main');
   main.parentNode.insertBefore(div, main);
   main.hidden = true;
+}
+
+// ---------- Pis seleccionat ----------
+// Es recorda en aquest navegador; també es pot indicar amb ?pis=... a l'adreça.
+function pisGuardat() {
+  return new URLSearchParams(location.search).get('pis') || localStorage.getItem('lloguer-pis') || '';
+}
+function guardarPis(id) { localStorage.setItem('lloguer-pis', id); }
+
+// Omple un <select> amb els pisos i retorna el pis triat
+function omplirSelectorPis(select, pisos, triat) {
+  select.innerHTML = pisos.map(p => `<option value="${p.id}">${String(p.nomPis || p.id).replace(/[&<>"]/g, '')}</option>`).join('');
+  const id = pisos.some(p => p.id === triat) ? triat : (pisos[0] && pisos[0].id);
+  select.value = id || '';
+  select.hidden = pisos.length < 2 && select.dataset.amagarSiUn === '1';
+  return id;
 }

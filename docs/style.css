@@ -65,3 +65,11 @@ code { background: #eef1ef; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .sense-servidor ol { line-height: 1.6; }
 .sense-servidor a { color: #1d6b4a; }
 .avis:empty { display: none; }
+.capcalera { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.capcalera h1 { margin: 0; }
+.selector-pis { font: inherit; font-size: 17px; font-weight: 600; padding: 6px 10px; border: 1px solid #cfd6d2; border-radius: 8px; background: #fff; }
+.pestanyes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.pestanya { background: #fff; color: #1d2421; border: 1px solid #cfd6d2; padding: 7px 14px; }
+.pestanya.activa { background: #1d2421; color: #fff; border-color: #1d2421; }
+.pestanya.nova { border-style: dashed; }
+button.perill { color: #a33; }

@@ -1,0 +1,73 @@
+{
+  "nomPis": "pis de ...",
+  "carpetaFactures": "C:\\Users\\JO\\Documents\\Pis\\Factures refacturables",
+  "rutaContracte": "C:\\Users\\JO\\Documents\\Pis\\Contracte.pdf",
+  "inquilins": [
+    {
+      "nom": "Nom inquilí 1",
+      "telefon": "+34600000000"
+    },
+    {
+      "nom": "Nom inquilí 2",
+      "telefon": ""
+    }
+  ],
+  "xatWhatsApp": "Nom del xat de WhatsApp",
+  "lloguer": 0,
+  "despesesFixes": 0,
+  "salutacio": "Hola {inquilins}! 👋",
+  "introduccio": "Us passo l'import d'aquest mes:",
+  "tancament": "Podeu fer la transferència al compte de sempre.",
+  "comiat": "Gràcies! 😊",
+  "ordreMissatge": [
+    "aigua",
+    "llum",
+    "gas",
+    "altres"
+  ],
+  "tipus": [
+    {
+      "id": "llum",
+      "nom": "Llum",
+      "emoji": "💡",
+      "paraules": [
+        "període electricitat",
+        "electricitat"
+      ],
+      "percentatge": 100,
+      "etiqueta": ""
+    },
+    {
+      "id": "gas",
+      "nom": "Gas",
+      "emoji": "🔥",
+      "paraules": [
+        "període gas",
+        "nedgia",
+        "gas natural"
+      ],
+      "percentatge": 100,
+      "etiqueta": ""
+    },
+    {
+      "id": "aigua",
+      "nom": "Aigua",
+      "emoji": "💧",
+      "paraules": [
+        "aigua",
+        "emavsa",
+        "aigües"
+      ],
+      "percentatge": 100,
+      "etiqueta": ""
+    },
+    {
+      "id": "altres",
+      "nom": "Altres",
+      "emoji": "📄",
+      "paraules": [],
+      "percentatge": 100,
+      "etiqueta": ""
+    }
+  ]
+}

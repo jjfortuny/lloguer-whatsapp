@@ -5,6 +5,7 @@ const curt = d => d ? d.slice(0, 5) : '';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let dades = null;
+let pisId = '';
 let editatAMa = false;
 
 function tipusDe(id) { return dades.config.tipus.find(t => t.id === id); }
@@ -69,7 +70,7 @@ function pintarFactures() {
     const opcions = dades.config.tipus.map(t => `<option value="${t.id}" ${t.id === f.tipus ? 'selected' : ''}>${t.emoji} ${t.nom}</option>`).join('');
     tr.innerHTML = `
       <td><input type="checkbox" ${f.inclosa ? 'checked' : ''} data-c="inclosa"></td>
-      <td><a href="${srv('/api/factura/' + f.id)}" target="_blank" title="${esc(f.numFactura || '')}">${esc(f.fitxer)}</a>${f.error ? '<br><small>' + esc(f.error) + '</small>' : ''}${!f.error && f.total == null ? '<br><small>No he trobat l\'import: escriu-lo.</small>' : ''}</td>
+      <td><a href="${srv('/api/factura/' + pisId + '/' + f.id)}" target="_blank" title="${esc(f.numFactura || '')}">${esc(f.fitxer)}</a>${f.error ? '<br><small>' + esc(f.error) + '</small>' : ''}${!f.error && f.total == null ? '<br><small>No he trobat l\'import: escriu-lo.</small>' : ''}</td>
       <td><select data-c="tipus">${opcions}</select></td>
       <td>${f.periode ? curt(f.periode.inici) + '–' + curt(f.periode.fi) : '—'}</td>
       <td class="num">${f.total != null ? euros(f.total) : '—'}</td>
@@ -104,7 +105,7 @@ function pintarHistorial() {
     li.innerHTML = `<span><strong>${esc(r.mes)}</strong> · ${esc(r.fitxer)} · ${euros(r.import)}</span><button title="Torna-la a posar com a nova">desfés</button>`;
     li.querySelector('button').onclick = async () => {
       if (!confirm(`Vols tornar a posar «${r.fitxer}» com a factura nova?`)) return;
-      await api('/api/desmarcar', { id: r.id });
+      await api('/api/desmarcar', { pis: pisId, id: r.id });
       carregar();
     };
     ul.appendChild(li);
@@ -120,10 +121,14 @@ function pintarCalendari() {
     : `El proper missatge del lloguer toca el ${c.proper}. Ho pots preparar igualment ara.`;
 }
 
-async function carregar() {
+async function carregar(canviDePis = false) {
   $('resultat').textContent = '';
   try {
-    dades = await api('/api/dades');
+    const cfg = await api('/api/config');
+    if (!cfg.configurat) { location.href = 'configuracio.html?primer=1'; return; }
+    pisId = omplirSelectorPis($('selector-pis'), cfg.pisos, pisId || pisGuardat());
+    guardarPis(pisId);
+    dades = await api('/api/dades?pis=' + encodeURIComponent(pisId));
   } catch (e) {
     if (e instanceof SenseServidor) return;
     if (/configurat/.test(e.message)) { location.href = 'configuracio.html?primer=1'; return; }
@@ -133,10 +138,10 @@ async function carregar() {
   dades.noves.forEach(f => { f.inclosa = f.total != null || f.proposta != null; f.import = f.proposta; });
   $('carpeta').textContent = dades.config.carpetaFactures;
   $('xat').textContent = dades.config.xatWhatsApp || (dades.config.inquilins || []).map(i => i.telefon).filter(Boolean)[0] || '—';
-  $('titol').textContent = dades.config.nomPis ? 'Lloguer ' + dades.config.nomPis : 'Lloguer';
   $('contracte').hidden = !dades.config.rutaContracte;
-  if ($('lloguer').value === '') $('lloguer').value = dades.config.lloguer.toFixed(2);
-  if ($('fixes').value === '') $('fixes').value = dades.config.despesesFixes.toFixed(2);
+  if ($('lloguer').value === '' || canviDePis) $('lloguer').value = Number(dades.config.lloguer).toFixed(2);
+  if ($('fixes').value === '' || canviDePis) $('fixes').value = Number(dades.config.despesesFixes).toFixed(2);
+  $('contracte').href = srv('/api/contracte?pis=' + encodeURIComponent(pisId));
   pintarCalendari();
   pintarFactures();
   pintarHistorial();
@@ -168,11 +173,18 @@ async function consultarWhatsApp() {
 
 function resultat(text, ok) { const r = $('resultat'); r.textContent = text; r.className = ok ? 'ok' : 'ko'; }
 
+$('selector-pis').addEventListener('change', () => {
+  pisId = $('selector-pis').value;
+  guardarPis(pisId);
+  editatAMa = false;
+  resultat('', true);
+  carregar(true);
+});
 $('missatge').addEventListener('input', () => { editatAMa = true; $('avis-editat').hidden = false; });
 $('lloguer').addEventListener('input', () => refrescarMissatge());
 $('fixes').addEventListener('input', () => refrescarMissatge());
 $('regenerar').onclick = () => refrescarMissatge(true);
-$('recarregar').onclick = carregar;
+$('recarregar').onclick = () => carregar();
 $('copiar').onclick = async () => { await navigator.clipboard.writeText($('missatge').value); resultat('Missatge copiat.', true); };
 
 $('enviar').onclick = () => {
@@ -189,6 +201,7 @@ $('conf-ok').onclick = async () => {
   resultat('Enviant…', true);
   try {
     const r = await api('/api/enviar', {
+      pis: pisId,
       text: $('missatge').value,
       adjuntar: $('adjuntar').checked,
       factures: seleccionades().map(f => ({ id: f.id, tipus: f.tipus, import: f.import })),
@@ -207,7 +220,7 @@ $('marcar').onclick = async () => {
   if (!f.length) return resultat('No hi ha cap factura seleccionada per marcar.', false);
   if (!confirm(`Marcar ${f.length} factura${f.length > 1 ? 'es' : ''} com a ja facturada${f.length > 1 ? 'es' : ''}? No s'enviarà res.`)) return;
   try {
-    await api('/api/marcar', { factures: f.map(x => ({ id: x.id, tipus: x.tipus, import: x.import })) });
+    await api('/api/marcar', { pis: pisId, factures: f.map(x => ({ id: x.id, tipus: x.tipus, import: x.import })) });
     await carregar();
     resultat('Factures marcades com a facturades.', true);
   } catch (e) { resultat('❌ ' + e.message, false); }

@@ -1,12 +1,14 @@
 # Lloguer WhatsApp
 
-Aplicació web local per preparar i enviar cada mes el WhatsApp de cobrament del lloguer:
+Aplicació web local per preparar i enviar cada mes el WhatsApp de cobrament del lloguer d'un o més pisos:
 
 - Llegeix les factures noves (PDF) de la carpeta de factures refacturables i n'extreu tipus, període i import.
 - Proposa el missatge (lloguer + despeses fixes + factures noves) i el total.
 - Es connecta a WhatsApp amb un codi QR i envia el missatge amb les factures adjuntes quan l'usuari ho confirma.
 - Porta un registre de les factures ja facturades perquè no es tornin a cobrar.
 - El dia d'enviament és el 29 de cada mes (el 28 al febrer).
+- **Multi pis:** cada pis té la seva carpeta de factures, contracte, inquilins, xat de WhatsApp, imports i registre.
+  Es tria el pis amb el selector de la pàgina principal i es gestionen a **Configuració** (afegir, editar, esborrar).
 
 ## 👉 [Obrir l'aplicació](https://jjfortuny.github.io/lloguer-whatsapp/)
 
@@ -29,7 +31,7 @@ També es pot fer servir sense internet obrint directament http://localhost:3029
 
 ## Ús mensual
 
-1. Obre `Arrencar.bat`.
+1. Obre `Arrencar.bat` i tria el pis al selector.
 2. Revisa les factures noves (pots canviar tipus, %, import o desmarcar-ne) i el text del missatge.
 3. **Envia a WhatsApp** i confirma. Les factures queden registrades com a facturades.
    Si l'envies a mà, prem **Ja l'he enviat jo: marca les factures**.
@@ -40,17 +42,17 @@ Les dades personals **no** formen part del codi ni del repositori. Es guarden a:
 
 | Què | On |
 | --- | --- |
-| Configuració (inquilins, telèfons, rutes, imports, textos) | `%APPDATA%\LloguerWhatsApp\config.json` |
+| Configuració de tots els pisos (inquilins, telèfons, rutes, imports, textos) | `%APPDATA%\LloguerWhatsApp\config.json` |
 | Registre de factures facturades | `%APPDATA%\LloguerWhatsApp\facturades.json` |
 | Sessió de WhatsApp | `%LOCALAPPDATA%\lloguer-whatsapp\sessio` |
 
 Es pot canviar la carpeta de dades amb la variable d'entorn `LLOGUER_DADES`.
-`config.exemple.json` mostra l'estructura de la configuració (sense dades reals).
+`pis.exemple.json` mostra l'estructura de la configuració d'un pis (sense dades reals).
 
 ## Còpia de seguretat
 
 A la pàgina **Còpia de seguretat** es descarrega un fitxer `.json` amb la configuració i el registre,
-i es pot restaurar en un altre PC. La sessió de WhatsApp no s'hi inclou (cal tornar a escanejar el QR).
+de tots els pisos, i es pot restaurar en un altre PC. La sessió de WhatsApp no s'hi inclou (cal tornar a escanejar el QR).
 El fitxer de còpia conté dades personals: guarda'l en lloc segur i no el pugis al repositori.
 
 ## Estructura

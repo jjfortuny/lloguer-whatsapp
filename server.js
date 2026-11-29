@@ -10,7 +10,8 @@ const dades = require('./lib/dades');
 const registre = require('./lib/registre');
 const wa = require('./lib/whatsapp');
 
-if (dades.migrarVersioAntiga()) console.log('  Dades de la versió anterior traslladades a ' + dades.CARPETA);
+const missatgeMigracio = dades.migrar();
+if (missatgeMigracio) console.log('  ' + missatgeMigracio);
 
 const app = express();
 
@@ -50,29 +51,39 @@ app.get(['/', '/index.html'], (req, res, next) => {
 });
 app.use(express.static(path.join(__dirname, 'docs')));
 
-let ultimaLectura = new Map(); // id -> factura llegida
+const lectures = new Map(); // pis -> Map(id factura -> factura llegida)
 const arrodonir = n => Math.round(n * 100) / 100;
-const config = () => dades.llegirConfig();
 
 function requereixConfig(req, res, next) {
   if (!dades.configurat()) return res.status(409).json({ error: 'Encara no has configurat l\'aplicació.', configurar: true });
   next();
 }
 
+// Pis de la petició (?pis=... o camp "pis" del cos)
+function pisDe(req) {
+  const id = (req.query.pis || (req.body && req.body.pis) || '').toString();
+  return dades.llegirPis(id);
+}
+
 // ---------- Configuració ----------
 app.get('/api/config', (req, res) => {
-  res.json({ configurat: dades.configurat(), carpetaDades: dades.CARPETA, config: dades.configurat() ? config() : dades.exemple() });
+  const tot = dades.llegirTot();
+  res.json({ configurat: tot.pisos.length > 0, carpetaDades: dades.CARPETA, navegador: tot.navegador, pisos: tot.pisos, exemple: dades.pisBuit() });
 });
 
-app.post('/api/config', (req, res) => {
-  try {
-    const c = req.body;
-    if (!c || typeof c !== 'object') throw new Error('Configuració buida.');
-    if (!c.carpetaFactures) throw new Error('Cal indicar la carpeta de factures.');
-    if (!c.xatWhatsApp && !(c.inquilins || []).some(i => i.telefon)) throw new Error('Cal indicar el nom del xat de WhatsApp o el telèfon d\'algun inquilí.');
-    dades.desarConfig(c);
-    res.json({ ok: true });
-  } catch (e) { res.status(400).json({ error: e.message }); }
+app.post('/api/pis', (req, res) => {
+  try { res.json({ ok: true, pis: dades.desarPis(req.body) }); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+app.post('/api/pis/esborrar', (req, res) => {
+  try { dades.esborrarPis(String(req.body.id || '')); lectures.delete(req.body.id); res.json({ ok: true }); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
+
+app.post('/api/navegador', (req, res) => {
+  try { dades.desarNavegador(req.body.navegador); res.json({ ok: true }); }
+  catch (e) { res.status(400).json({ error: e.message }); }
 });
 
 app.post('/api/comprovar-ruta', (req, res) => {
@@ -87,9 +98,11 @@ app.post('/api/comprovar-ruta', (req, res) => {
 });
 
 app.get('/api/contracte', requereixConfig, (req, res) => {
-  const r = config().rutaContracte;
-  if (!r || !r.toLowerCase().endsWith('.pdf') || !fs.existsSync(r)) return res.status(404).send('No trobo el contracte. Revisa la ruta a Configuració.');
-  res.sendFile(r);
+  try {
+    const r = pisDe(req).rutaContracte;
+    if (!r || !r.toLowerCase().endsWith('.pdf') || !fs.existsSync(r)) return res.status(404).send('No trobo el contracte. Revisa la ruta a Configuració.');
+    res.sendFile(r);
+  } catch (e) { res.status(404).send(e.message); }
 });
 
 // ---------- Còpia de seguretat ----------
@@ -100,64 +113,61 @@ app.get('/api/copia', (req, res) => {
 });
 
 app.post('/api/copia', (req, res) => {
-  try { dades.importar(req.body); res.json({ ok: true }); }
+  try { dades.importar(req.body); lectures.clear(); res.json({ ok: true }); }
   catch (e) { res.status(400).json({ error: e.message }); }
 });
 
 // ---------- Factures i missatge ----------
 app.get('/api/dades', requereixConfig, async (req, res) => {
   try {
-    const c = config();
-    const factures = await llegirCarpeta(c.carpetaFactures, c.tipus.filter(t => t.paraules && t.paraules.length));
-    ultimaLectura = new Map(factures.map(f => [f.id, f]));
-    const facturats = registre.idsFacturats();
+    const pis = pisDe(req);
+    const factures = await llegirCarpeta(pis.carpetaFactures, pis.tipus.filter(t => t.paraules && t.paraules.length));
+    lectures.set(pis.id, new Map(factures.map(f => [f.id, f])));
+    const facturats = registre.idsFacturats(pis.id);
     const noves = factures.filter(f => !facturats.has(f.id)).map(f => {
-      const tipus = c.tipus.find(t => t.id === f.tipus) || c.tipus.find(t => t.id === 'altres') || c.tipus[0];
+      const tipus = pis.tipus.find(t => t.id === f.tipus) || pis.tipus.find(t => t.id === 'altres') || pis.tipus[0];
       return {
         id: f.id, fitxer: f.fitxer, tipus: tipus.id, total: f.total, periode: f.periode,
         numFactura: f.numFactura, error: f.error, percentatge: tipus.percentatge,
         proposta: f.total != null ? arrodonir(f.total * tipus.percentatge / 100) : null,
       };
     });
-    res.json({
-      config: c,
-      calendari: infoCalendari(),
-      noves,
-      facturades: registre.llegir().slice().reverse(),
-    });
+    res.json({ config: pis, calendari: infoCalendari(), noves, facturades: registre.llegir(pis.id).slice().reverse() });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
 });
 
-app.get('/api/factura/:id', (req, res) => {
-  const f = ultimaLectura.get(req.params.id);
+app.get('/api/factura/:pis/:id', (req, res) => {
+  const f = (lectures.get(req.params.pis) || new Map()).get(req.params.id);
   if (!f) return res.status(404).send('Factura no trobada');
   res.sendFile(f.ruta);
 });
 
 // ---------- WhatsApp ----------
 app.get('/api/whatsapp', (req, res) => res.json(wa.estat));
-app.post('/api/whatsapp/connectar', requereixConfig, (req, res) => res.json(wa.connectar(config())));
+app.post('/api/whatsapp/connectar', requereixConfig, (req, res) => res.json(wa.connectar(dades.llegirTot())));
 app.post('/api/whatsapp/desconnectar', async (req, res) => { await wa.desconnectar(); res.json(wa.estat); });
 
-function entradesRegistre(factures) {
+function entradesRegistre(pis, factures) {
   const mes = infoCalendari().clauMes, data = new Date().toISOString().slice(0, 10);
+  const lectura = lectures.get(pis.id) || new Map();
   return factures.map(f => {
-    const llegida = ultimaLectura.get(f.id);
+    const llegida = lectura.get(f.id);
     if (!llegida) throw new Error('Factura desconeguda: torna a carregar la pàgina.');
-    return { id: f.id, fitxer: llegida.fitxer, tipus: f.tipus, import: f.import, mes, data };
+    return { id: f.id, fitxer: llegida.fitxer, tipus: f.tipus, import: f.import, mes, data, ruta: llegida.ruta };
   });
 }
 
 app.post('/api/enviar', requereixConfig, async (req, res) => {
   try {
+    const pis = pisDe(req);
     const { text, factures = [], adjuntar = true } = req.body;
     if (!text || !text.trim()) throw new Error('El missatge és buit.');
-    const entrades = entradesRegistre(factures);
-    const rutes = adjuntar ? factures.map(f => ultimaLectura.get(f.id).ruta) : [];
-    const r = await wa.enviar(config(), text, rutes);
-    registre.afegir(entrades);
+    const entrades = entradesRegistre(pis, factures);
+    const rutes = adjuntar ? entrades.map(e => e.ruta) : [];
+    const r = await wa.enviar(pis, text, rutes);
+    registre.afegir(pis.id, entrades.map(({ ruta, ...e }) => e));
     res.json({ ok: true, xat: r.xat, adjunts: rutes.length });
   } catch (e) {
     res.status(400).json({ error: e.message });
@@ -166,18 +176,24 @@ app.post('/api/enviar', requereixConfig, async (req, res) => {
 
 // Per si el missatge s'envia a mà: marca les factures com a facturades sense enviar res.
 app.post('/api/marcar', (req, res) => {
-  try { registre.afegir(entradesRegistre(req.body.factures || [])); res.json({ ok: true }); }
-  catch (e) { res.status(400).json({ error: e.message }); }
+  try {
+    const pis = pisDe(req);
+    registre.afegir(pis.id, entradesRegistre(pis, req.body.factures || []).map(({ ruta, ...e }) => e));
+    res.json({ ok: true });
+  } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
-app.post('/api/desmarcar', (req, res) => { registre.treure(req.body.id); res.json({ ok: true }); });
+app.post('/api/desmarcar', (req, res) => {
+  try { registre.treure(pisDe(req).id, req.body.id); res.json({ ok: true }); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
 
 const port = 3029; // les pàgines de GitHub Pages el busquen en aquest port
 const servidor = app.listen(port, '127.0.0.1', () => {
   console.log(`\n  Lloguer WhatsApp en marxa: http://localhost:${port}`);
   console.log(`  Dades: ${dades.CARPETA}`);
   console.log('  (Tanca aquesta finestra per aturar-lo)\n');
-  if (dades.configurat()) wa.connectar(config()); // perquè el QR surti com abans millor
+  if (dades.configurat()) wa.connectar(dades.llegirTot()); // perquè el QR surti com abans millor
 });
 
 async function aturar() { await wa.tancar(); servidor.close(); process.exit(0); }
