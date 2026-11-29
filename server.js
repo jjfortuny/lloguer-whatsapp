@@ -20,6 +20,13 @@ const ORIGENS_PERMESOS = new Set([
   new URL(require('./package.json').homepage).origin,
   ...(process.env.LLOGUER_ORIGENS || '').split(',').map(s => s.trim()).filter(Boolean),
 ]);
+// Protecció contra "DNS rebinding": només s'accepten peticions adreçades a localhost.
+const HOSTS_PERMESOS = new Set(['localhost:3029', '127.0.0.1:3029']);
+app.use((req, res, next) => {
+  if (!HOSTS_PERMESOS.has((req.headers.host || '').toLowerCase())) return res.status(403).send('Accés no permès.');
+  next();
+});
+
 app.use((req, res, next) => {
   const origen = req.headers.origin;
   if (origen && ORIGENS_PERMESOS.has(origen)) {
@@ -81,7 +88,7 @@ app.post('/api/comprovar-ruta', (req, res) => {
 
 app.get('/api/contracte', requereixConfig, (req, res) => {
   const r = config().rutaContracte;
-  if (!r || !fs.existsSync(r)) return res.status(404).send('No trobo el contracte. Revisa la ruta a Configuració.');
+  if (!r || !r.toLowerCase().endsWith('.pdf') || !fs.existsSync(r)) return res.status(404).send('No trobo el contracte. Revisa la ruta a Configuració.');
   res.sendFile(r);
 });
 

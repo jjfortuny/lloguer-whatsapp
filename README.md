@@ -67,5 +67,9 @@ docs/                pàgines web (missatge, configuració, còpia), publicades 
 
 ## Seguretat
 
-El servidor local només escolta a `127.0.0.1` i només accepta peticions de les seves pròpies pàgines i de l'adreça de GitHub Pages
-indicada a `homepage` de `package.json`. Si fas un fork, canvia aquest camp per la teva adreça de Pages.
+- El servidor local només escolta a `127.0.0.1`: no és accessible des d'altres ordinadors ni des d'internet.
+- Només accepta peticions adreçades a `localhost:3029` (protecció contra *DNS rebinding*) i, de webs externes,
+  només de l'adreça de GitHub Pages indicada a `homepage` de `package.json`. Si fas un fork, canvia aquest camp.
+- Només llegeix els PDF de la carpeta de factures configurada i el PDF del contracte.
+- La configuració i les còpies de seguretat es validen: no poden fer executar cap programa que no sigui Chrome o Edge.
+- Qui tingui accés al teu compte de GitHub podria modificar les pàgines publicades: protegeix-lo amb verificació en dos passos.
