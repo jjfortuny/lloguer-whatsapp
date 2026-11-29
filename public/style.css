@@ -1,0 +1,63 @@
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f3f5f4; color: #1d2421; }
+header { padding: 14px 28px 8px; }
+nav { display: flex; gap: 6px; margin-bottom: 14px; }
+nav a { padding: 6px 12px; border-radius: 8px; color: #1d2421; text-decoration: none; font-size: 14px; }
+nav a.actiu { background: #1d2421; color: #fff; }
+nav a:hover:not(.actiu) { background: #e3e7e5; }
+.fixos a { color: #1d6b4a; align-self: center; }
+.formulari { max-width: 860px; }
+.formulari label.camp { display: block; margin-bottom: 14px; font-size: 14px; }
+.formulari label.camp > span { display: block; font-weight: 600; margin-bottom: 4px; }
+.formulari label.camp small { display: block; color: #6b7570; margin-top: 3px; }
+.formulari input[type=text], .formulari input[type=tel], .formulari input[type=number] { width: 100%; padding: 8px 10px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.inquili { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 8px; }
+.inquili button { margin: 0; }
+.ok-ruta, .formulari label.camp small.ok-ruta { color: #17663a; } .ko-ruta, .formulari label.camp small.ko-ruta { color: #a33; }
+.taula-tipus input { width: 100%; }
+.botons { display: flex; gap: 10px; margin-top: 18px; }
+h1 { margin: 0 0 10px; font-size: 22px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+h2 small { font-weight: normal; color: #6b7570; font-size: 12px; margin-left: 6px; }
+main { display: flex; gap: 20px; padding: 8px 28px 28px; align-items: flex-start; flex-wrap: wrap; }
+.columna { flex: 2 1 560px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.columna.estreta { flex: 1 1 300px; }
+.targeta { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.avis { padding: 10px 14px; border-radius: 8px; background: #e8eefc; color: #23408e; font-size: 14px; }
+.avis.avui { background: #e3f6e9; color: #17663a; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+th { text-align: left; font-weight: 600; color: #6b7570; font-size: 12px; padding: 6px; border-bottom: 1px solid #e3e7e5; }
+td { padding: 6px; border-bottom: 1px solid #f0f2f1; vertical-align: middle; }
+.num { text-align: right; }
+td input[type=number] { width: 84px; text-align: right; }
+td select, input { font: inherit; padding: 4px 6px; border: 1px solid #cfd6d2; border-radius: 6px; }
+td a { color: #1d6b4a; }
+tr.error td { color: #a33; }
+.fixos { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; }
+.fixos input { width: 100px; text-align: right; }
+textarea { width: 100%; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; padding: 12px; border: 1px solid #cfd6d2; border-radius: 8px; resize: vertical; }
+.fila { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.fila span { flex: 1; font-weight: 600; }
+button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 0; background: #1f8f5f; color: #fff; cursor: pointer; }
+button:disabled { background: #b8c4be; cursor: not-allowed; }
+button.secundari { background: #eef1ef; color: #1d2421; }
+button.enllac { background: none; color: #6b7570; padding: 4px 0; text-decoration: underline; font-size: 13px; }
+.columna.estreta button { display: block; width: 100%; margin-top: 10px; }
+.estat { padding: 8px 12px; border-radius: 8px; background: #f4f4f4; font-size: 14px; }
+.estat.llest { background: #e3f6e9; color: #17663a; }
+.estat.error { background: #fdeaea; color: #a33; }
+#qr { display: block; margin: 14px auto 4px; width: 260px; height: 260px; }
+.petit, .buit { font-size: 13px; color: #6b7570; }
+.check { display: block; margin-top: 14px; font-size: 14px; }
+#resultat { margin-top: 12px; font-size: 14px; }
+#resultat.ok { color: #17663a; } #resultat.ko { color: #a33; }
+#historial { list-style: none; padding: 0; margin: 0; font-size: 13px; max-height: 320px; overflow: auto; }
+#historial li { padding: 6px 0; border-bottom: 1px solid #f0f2f1; display: flex; gap: 8px; }
+#historial li span { flex: 1; }
+#historial button { padding: 0 6px; background: none; color: #a33; width: auto; margin: 0; font-size: 12px; }
+dialog { border: 0; border-radius: 12px; max-width: 520px; width: 92%; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog pre { white-space: pre-wrap; background: #f6f7f6; padding: 12px; border-radius: 8px; font: 14px/1.4 "Segoe UI", sans-serif; max-height: 300px; overflow: auto; }
+.enllac-fitxer { text-decoration: underline; cursor: pointer; font-weight: 600; }
+code { background: #eef1ef; padding: 1px 5px; border-radius: 4px; font-size: 12px; }

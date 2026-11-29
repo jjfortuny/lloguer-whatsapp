@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuració · Lloguer WhatsApp</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="/">Missatge del mes</a><a href="/configuracio.html" class="actiu">Configuració</a><a href="/copia.html">Còpia de seguretat</a></nav>
+    <h1>⚙️ Configuració</h1>
+    <div id="benvinguda" class="avis" hidden>
+      <strong>Benvingut!</strong> És el primer cop que obres l'aplicació en aquest PC.
+      Omple les dades de sota, o bé <label class="enllac-fitxer">importa una còpia de seguretat<input type="file" id="importar" accept=".json,application/json" hidden></label> d'un altre PC.
+    </div>
+  </header>
+
+  <main>
+    <form id="form" class="formulari" autocomplete="off">
+      <div class="targeta">
+        <h2>El pis i el contracte</h2>
+        <label class="camp"><span>Nom del pis</span><input type="text" name="nomPis" placeholder="pis del carrer Major"><small>Només es mostra al títol de la pàgina.</small></label>
+        <label class="camp"><span>Carpeta de factures refacturables</span><input type="text" name="carpetaFactures" data-ruta="carpeta" placeholder="C:\Users\...\Factures refacturables"><small class="estat-ruta"></small></label>
+        <label class="camp"><span>Fitxer del contracte (PDF)</span><input type="text" name="rutaContracte" data-ruta="fitxer" placeholder="C:\Users\...\Contracte.pdf"><small class="estat-ruta"></small></label>
+        <p class="petit">Consell: a l'Explorador de Windows, clic dret a la carpeta o al fitxer › <em>Copia com a camí</em>, i enganxa-ho aquí (les cometes es treuen soles).</p>
+        <div class="dos">
+          <label class="camp"><span>Lloguer mensual (€)</span><input type="number" step="0.01" name="lloguer"></label>
+          <label class="camp"><span>Despeses fixes mensuals (€)</span><input type="number" step="0.01" name="despesesFixes"></label>
+        </div>
+      </div>
+
+      <div class="targeta">
+        <h2>Inquilins</h2>
+        <div id="inquilins"></div>
+        <button type="button" id="afegir-inquili" class="secundari">+ Afegeix inquilí</button>
+        <p class="petit">Telèfon amb prefix internacional (ex. +34 600 000 000). S'usa si no es troba el xat pel nom.</p>
+      </div>
+
+      <div class="targeta">
+        <h2>WhatsApp</h2>
+        <label class="camp"><span>Nom del xat on s'envia el missatge</span><input type="text" name="xatWhatsApp"><small>Tal com surt a WhatsApp (pot ser un grup o un contacte). Si el deixes buit, s'envia al telèfon del primer inquilí.</small></label>
+        <label class="camp"><span>Ruta del navegador (opcional)</span><input type="text" name="navegador" placeholder="Es detecta sol (Chrome o Edge)"></label>
+      </div>
+
+      <div class="targeta">
+        <h2>Text del missatge</h2>
+        <label class="camp"><span>Salutació</span><input type="text" name="salutacio"><small>{inquilins} es canvia pels noms (ex. «Anna i Pere»).</small></label>
+        <label class="camp"><span>Introducció</span><input type="text" name="introduccio"></label>
+        <label class="camp"><span>Frase final</span><input type="text" name="tancament"></label>
+        <label class="camp"><span>Comiat</span><input type="text" name="comiat"></label>
+      </div>
+
+      <div class="targeta">
+        <h2>Tipus de factura</h2>
+        <p class="petit">Com es reconeix cada factura (paraules que surten al PDF, separades per comes) i quin % es repercuteix a l'inquilí.</p>
+        <table class="taula-tipus">
+          <thead><tr><th>Emoji</th><th>Nom</th><th>Paraules clau</th><th class="num">%</th><th>Etiqueta al missatge</th></tr></thead>
+          <tbody id="tipus"></tbody>
+        </table>
+      </div>
+
+      <div class="botons">
+        <button type="submit">Desa la configuració</button>
+        <span id="resultat"></span>
+      </div>
+      <p class="petit">Les dades es guarden en aquest PC, a <code id="carpeta-dades"></code>. No formen part del codi ni es pugen a GitHub.</p>
+    </form>
+  </main>
+  <script src="comu.js"></script>
+  <script src="configuracio.js"></script>
+</body>
+</html>

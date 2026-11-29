@@ -1,0 +1,9 @@
+node_modules/
+# Dades personals: mai al repositori
+config.json
+facturades.json
+*.migrat
+lloguer-whatsapp-copia-*.json
+.wwebjs_auth/
+.wwebjs_cache/
+LLEGEIX-ME.md

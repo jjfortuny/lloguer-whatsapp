@@ -1,0 +1,16 @@
+{
+  "name": "lloguer-whatsapp",
+  "version": "1.0.0",
+  "description": "Prepara el WhatsApp mensual del lloguer amb les factures refacturables noves",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pdf-parse": "1.1.1",
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "^1.34.8"
+  }
+}
