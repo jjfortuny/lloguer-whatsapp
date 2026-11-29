@@ -61,3 +61,7 @@ dialog { border: 0; border-radius: 12px; max-width: 520px; width: 92%; box-shado
 dialog pre { white-space: pre-wrap; background: #f6f7f6; padding: 12px; border-radius: 8px; font: 14px/1.4 "Segoe UI", sans-serif; max-height: 300px; overflow: auto; }
 .enllac-fitxer { text-decoration: underline; cursor: pointer; font-weight: 600; }
 code { background: #eef1ef; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.sense-servidor { margin: 8px 28px 28px; max-width: 860px; border-left: 4px solid #e0a100; }
+.sense-servidor ol { line-height: 1.6; }
+.sense-servidor a { color: #1d6b4a; }
+.avis:empty { display: none; }

@@ -8,14 +8,21 @@ Aplicació web local per preparar i enviar cada mes el WhatsApp de cobrament del
 - Porta un registre de les factures ja facturades perquè no es tornin a cobrar.
 - El dia d'enviament és el 29 de cada mes (el 28 al febrer).
 
-Funciona en local (Node.js + `whatsapp-web.js`): necessita llegir carpetes del PC i mantenir la sessió de WhatsApp,
-per això no es pot allotjar a GitHub Pages. GitHub serveix per guardar el codi i instal·lar-lo a qualsevol PC.
+## 👉 [Obrir l'aplicació](https://jjfortuny.github.io/lloguer-whatsapp/)
+
+**https://jjfortuny.github.io/lloguer-whatsapp/**
+
+Les pàgines es publiquen a GitHub Pages, però **la feina la fa un petit programa local** (Node.js + `whatsapp-web.js`)
+que s'executa al PC de qui fa servir l'aplicació: llegeix les carpetes de factures, guarda les dades i es connecta a WhatsApp.
+GitHub no guarda cap dada. Si el programa local no està en marxa, la pàgina explica com instal·lar-lo i arrencar-lo.
+També es pot fer servir sense internet obrint directament http://localhost:3029.
 
 ## Instal·lació en un PC (Windows)
 
 1. Instal·la [Node.js](https://nodejs.org) (versió LTS) i Google Chrome o Microsoft Edge.
-2. Descarrega el codi: botó **Code › Download ZIP** a GitHub (i descomprimeix-lo), o bé `git clone`.
-3. Fes doble clic a **`Arrencar.bat`**. El primer cop instal·la les llibreries (1-2 minuts) i obre http://localhost:3029.
+2. Descarrega el codi: [ZIP](https://github.com/jjfortuny/lloguer-whatsapp/archive/refs/heads/main.zip) (i descomprimeix-lo), o bé `git clone`.
+3. Fes doble clic a **`Arrencar.bat`**. El primer cop instal·la les llibreries (1-2 minuts) i obre http://localhost:3029
+   (també pots obrir la [pàgina publicada](https://jjfortuny.github.io/lloguer-whatsapp/); si el navegador demana permís per accedir a la xarxa local, accepta'l).
 4. El primer cop s'obre l'assistent de **Configuració**: omple les dades o **importa una còpia de seguretat** d'un altre PC.
 5. Escaneja el QR amb el mòbil (WhatsApp › Dispositius vinculats › Vincula un dispositiu).
 6. Opcional: **`Programar-recordatori.bat`** fa que la pàgina s'obri sola el dia 29 a les 9:00 (el 28 al febrer).
@@ -55,5 +62,10 @@ lib/whatsapp.js      connexió a WhatsApp, QR i enviament
 lib/dades.js         carpeta de dades, configuració, còpia de seguretat
 lib/registre.js      registre de factures facturades
 lib/dates.js         calendari d'enviament (29, o 28 al febrer)
-public/              pàgines web (missatge, configuració, còpia)
+docs/                pàgines web (missatge, configuració, còpia), publicades a GitHub Pages
 ```
+
+## Seguretat
+
+El servidor local només escolta a `127.0.0.1` i només accepta peticions de les seves pròpies pàgines i de l'adreça de GitHub Pages
+indicada a `homepage` de `package.json`. Si fas un fork, canvia aquest camp per la teva adreça de Pages.

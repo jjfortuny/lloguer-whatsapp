@@ -8,7 +8,7 @@
 </head>
 <body>
   <header>
-    <nav><a href="/">Missatge del mes</a><a href="/configuracio.html">Configuració</a><a href="/copia.html" class="actiu">Còpia de seguretat</a></nav>
+    <nav><a href="./">Missatge del mes</a><a href="configuracio.html">Configuració</a><a href="copia.html" class="actiu">Còpia de seguretat</a></nav>
     <h1>💾 Còpia de seguretat</h1>
   </header>
   <main>
@@ -18,13 +18,13 @@
         <p>Descarrega un fitxer amb tota la configuració (inquilins, telèfons, rutes, imports, textos) i el registre de factures ja facturades.
            Guarda'l en un lloc segur (un USB, OneDrive, el correu…). Conté dades personals: no el pugis a GitHub.</p>
         <p class="petit" id="resum"></p>
-        <a href="/api/copia" download><button type="button" id="descarregar">⬇ Descarrega la còpia</button></a>
+        <a data-api="/api/copia" href="#"><button type="button" id="descarregar">⬇ Descarrega la còpia</button></a>
       </div>
       <div class="targeta">
         <h2>Restaurar una còpia</h2>
         <p>Tria un fitxer de còpia fet en aquest o en un altre PC. Substitueix les dades actuals d'aquest PC
            (abans es desa automàticament una còpia del que hi havia a la carpeta de dades).</p>
-        <p class="petit">Si l'altre PC tenia les carpetes en una altra ruta, després revisa-les a <a href="/configuracio.html">Configuració</a>.
+        <p class="petit">Si l'altre PC tenia les carpetes en una altra ruta, després revisa-les a <a href="configuracio.html">Configuració</a>.
            La sessió de WhatsApp no es copia: caldrà tornar a escanejar el QR.</p>
         <input type="file" id="fitxer" accept=".json,application/json">
         <p id="resultat"></p>
@@ -35,7 +35,8 @@
   <script src="comu.js"></script>
   <script>
     (async () => {
-      const r = await api('/api/config');
+      let r;
+      try { r = await api('/api/config'); } catch (_) { return; }
       document.getElementById('carpeta-dades').textContent = r.carpetaDades;
       if (!r.configurat) {
         document.getElementById('resum').textContent = 'Encara no hi ha cap configuració en aquest PC: no hi ha res a copiar.';

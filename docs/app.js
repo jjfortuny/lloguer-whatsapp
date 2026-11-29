@@ -7,13 +7,6 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let dades = null;
 let editatAMa = false;
 
-async function api(ruta, cos) {
-  const r = await fetch(ruta, cos === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cos) });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
-  return j;
-}
-
 function tipusDe(id) { return dades.config.tipus.find(t => t.id === id); }
 
 function seleccionades() {
@@ -76,7 +69,7 @@ function pintarFactures() {
     const opcions = dades.config.tipus.map(t => `<option value="${t.id}" ${t.id === f.tipus ? 'selected' : ''}>${t.emoji} ${t.nom}</option>`).join('');
     tr.innerHTML = `
       <td><input type="checkbox" ${f.inclosa ? 'checked' : ''} data-c="inclosa"></td>
-      <td><a href="/api/factura/${f.id}" target="_blank" title="${esc(f.numFactura || '')}">${esc(f.fitxer)}</a>${f.error ? '<br><small>' + esc(f.error) + '</small>' : ''}${!f.error && f.total == null ? '<br><small>No he trobat l\'import: escriu-lo.</small>' : ''}</td>
+      <td><a href="${srv('/api/factura/' + f.id)}" target="_blank" title="${esc(f.numFactura || '')}">${esc(f.fitxer)}</a>${f.error ? '<br><small>' + esc(f.error) + '</small>' : ''}${!f.error && f.total == null ? '<br><small>No he trobat l\'import: escriu-lo.</small>' : ''}</td>
       <td><select data-c="tipus">${opcions}</select></td>
       <td>${f.periode ? curt(f.periode.inici) + '–' + curt(f.periode.fi) : '—'}</td>
       <td class="num">${f.total != null ? euros(f.total) : '—'}</td>
@@ -132,7 +125,8 @@ async function carregar() {
   try {
     dades = await api('/api/dades');
   } catch (e) {
-    if (/configurat/.test(e.message)) { location.href = '/configuracio.html?primer=1'; return; }
+    if (e instanceof SenseServidor) return;
+    if (/configurat/.test(e.message)) { location.href = 'configuracio.html?primer=1'; return; }
     $('calendari').className = 'avis'; $('calendari').textContent = '⚠️ ' + e.message;
     return;
   }
@@ -165,7 +159,8 @@ async function consultarWhatsApp() {
     $('enviar').disabled = e.fase !== 'llest';
     $('reconnectar').hidden = e.fase !== 'error';
     if (e.fase === 'desconnectat') api('/api/whatsapp/connectar', {});
-  } catch (_) {
+  } catch (e) {
+    if (e instanceof SenseServidor) { clearInterval(interval); return; }
     $('wa-estat').className = 'estat error';
     $('wa-estat').textContent = 'No hi ha connexió amb el servidor. Està obert Arrencar.bat?';
   }
@@ -228,4 +223,4 @@ $('desconnectar').onclick = async () => {
 
 carregar();
 consultarWhatsApp();
-setInterval(consultarWhatsApp, 2000);
+const interval = setInterval(consultarWhatsApp, 2000);

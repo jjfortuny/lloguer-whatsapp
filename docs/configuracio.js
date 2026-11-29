@@ -76,7 +76,7 @@ form.onsubmit = async ev => {
     const primer = !$('benvinguda').hidden;
     $('resultat').className = 'ok-ruta';
     $('resultat').textContent = '✓ Desat.';
-    if (primer) setTimeout(() => location.href = '/', 800);
+    if (primer) setTimeout(() => location.href = './', 800);
     else carregar();
   } catch (e) {
     $('resultat').className = 'ko-ruta';
@@ -87,9 +87,9 @@ form.onsubmit = async ev => {
 $('importar').onchange = async ev => {
   const f = ev.target.files[0];
   if (!f) return;
-  try { if (await restaurarCopia(f)) location.href = '/'; }
+  try { if (await restaurarCopia(f)) location.href = './'; }
   catch (e) { alert(e.message); }
   ev.target.value = '';
 };
 
-carregar();
+carregar().catch(e => { if (!(e instanceof SenseServidor)) alert(e.message); });

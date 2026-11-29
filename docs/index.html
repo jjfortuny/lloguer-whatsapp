@@ -8,7 +8,7 @@
 </head>
 <body>
   <header>
-    <nav><a href="/" class="actiu">Missatge del mes</a><a href="/configuracio.html">Configuració</a><a href="/copia.html">Còpia de seguretat</a></nav>
+    <nav><a href="./" class="actiu">Missatge del mes</a><a href="configuracio.html">Configuració</a><a href="copia.html">Còpia de seguretat</a></nav>
     <h1>🏠 <span id="titol">Lloguer</span></h1>
     <div id="calendari" class="avis"></div>
   </header>
@@ -25,7 +25,7 @@
         <div class="fixos">
           <label>🏠 Lloguer <input type="number" step="0.01" id="lloguer"> €</label>
           <label>📋 Despeses fixes <input type="number" step="0.01" id="fixes"> €</label>
-          <a id="contracte" href="/api/contracte" target="_blank" hidden>📄 Obre el contracte</a>
+          <a id="contracte" data-api="/api/contracte" href="#" target="_blank" hidden>📄 Obre el contracte</a>
         </div>
         <button id="recarregar" class="secundari">↻ Torna a llegir la carpeta</button>
       </div>
@@ -74,6 +74,7 @@
     </div>
   </dialog>
 
+  <script src="comu.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
